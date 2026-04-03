@@ -545,6 +545,208 @@ new Chart('#chart-capex-fcf-mixed', {
 });
 
 // ============================================
+// FORECASTING CHARTS
+// Using line datasets for actual + forecast + CI bands
+// yRegions for confidence interval shading
+// ============================================
+
+// Helper: null-pad arrays for split actual/forecast lines
+function pad(arr, total, front) {
+  const p = Array(total - arr.length).fill(0);
+  return front ? [...p, ...arr] : [...arr, ...p];
+}
+
+const FORECAST_LABELS = [
+  'Q1 24', 'Q2 24', 'Q3 24', 'Q4 24',
+  'Q1 25', 'Q2 25', 'Q3 25', 'Q4 25',
+  'Q1 26*', 'Q2 26*', 'Q3 26*', 'Q4 26*',
+];
+
+// 21. REVENUE FORECAST with Confidence Intervals
+// Actual data for Q1-Q4 2024/2025, forecast for Q1-Q4 2026
+const revActual = [420, 460, 510, 540, 490, 530, 580, 610, 0, 0, 0, 0];
+const revForecast = [0, 0, 0, 0, 0, 0, 0, 610, 645, 680, 720, 755];
+const revUpper = [0, 0, 0, 0, 0, 0, 0, 610, 690, 740, 800, 860];
+const revLower = [0, 0, 0, 0, 0, 0, 0, 610, 600, 620, 645, 660];
+
+new Chart('#chart-revenue-forecast', {
+  data: {
+    labels: FORECAST_LABELS,
+    datasets: [
+      { name: 'Actual Revenue ($K)', type: 'line', values: revActual },
+      { name: 'Forecast Mean ($K)', type: 'line', values: revForecast },
+      { name: '95% CI Upper ($K)', type: 'line', values: revUpper },
+      { name: '95% CI Lower ($K)', type: 'line', values: revLower },
+    ],
+    yMarkers: [
+      { label: 'Forecast Start', value: 610, options: { labelPos: 'left' } },
+    ],
+    yRegions: [
+      { label: '95% Confidence', start: 640, end: 870, options: { labelPos: 'right' } },
+    ],
+  },
+  type: 'line',
+  height: 340,
+  colors: [C.indigo, C.pink, 'rgba(236, 72, 153, 0.35)', 'rgba(99, 102, 241, 0.35)'],
+  lineOptions: { hideDots: 0, dotSize: 5, spline: 1, regionFill: 0 },
+  axisOptions: { xIsSeries: true },
+  tooltipOptions: {
+    formatTooltipY: (d) => d === 0 ? '--' : `$${d}K`,
+  },
+});
+
+// 22. EPS FORECAST with Confidence Bands
+const epsActual = [3.42, 3.68, 3.95, 4.12, 3.89, 4.21, 4.48, 4.65, 0, 0, 0, 0];
+const epsForecast = [0, 0, 0, 0, 0, 0, 0, 4.65, 4.88, 5.12, 5.35, 5.58];
+const epsUpper = [0, 0, 0, 0, 0, 0, 0, 4.65, 5.20, 5.55, 5.90, 6.25];
+const epsLower = [0, 0, 0, 0, 0, 0, 0, 4.65, 4.55, 4.70, 4.82, 4.95];
+
+new Chart('#chart-eps-forecast', {
+  data: {
+    labels: FORECAST_LABELS,
+    datasets: [
+      { name: 'Actual EPS ($)', type: 'line', values: epsActual },
+      { name: 'Forecast EPS ($)', type: 'line', values: epsForecast },
+      { name: 'Upper CI ($)', type: 'line', values: epsUpper },
+      { name: 'Lower CI ($)', type: 'line', values: epsLower },
+    ],
+    yRegions: [
+      { label: 'CI Band', start: 4.5, end: 6.3, options: { labelPos: 'right' } },
+    ],
+  },
+  type: 'line',
+  height: 280,
+  colors: [C.indigo, C.pink, 'rgba(236, 72, 153, 0.3)', 'rgba(99, 102, 241, 0.3)'],
+  lineOptions: { hideDots: 0, dotSize: 4, spline: 1, regionFill: 0 },
+  axisOptions: { xIsSeries: true },
+  tooltipOptions: {
+    formatTooltipY: (d) => d === 0 ? '--' : `$${d.toFixed(2)}`,
+  },
+});
+
+// 23. PORTFOLIO NAV PROJECTION (Monte Carlo)
+const navMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  'Jan*', 'Feb*', 'Mar*', 'Apr*', 'May*', 'Jun*'];
+const navActual = [2420, 2480, 2390, 2550, 2610, 2580, 2670, 2720, 2690, 2780, 2810, 2847, 0, 0, 0, 0, 0, 0];
+const navMedian = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2847, 2910, 2975, 3040, 3100, 3165, 3230];
+const navP90 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2847, 2980, 3090, 3210, 3340, 3470, 3600];
+const navP10 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2847, 2840, 2860, 2870, 2860, 2870, 2880];
+
+new Chart('#chart-nav-forecast', {
+  data: {
+    labels: navMonths,
+    datasets: [
+      { name: 'Historical NAV ($K)', type: 'line', values: navActual },
+      { name: 'Median Path ($K)', type: 'line', values: navMedian },
+      { name: 'P90 ($K)', type: 'line', values: navP90 },
+      { name: 'P10 ($K)', type: 'line', values: navP10 },
+    ],
+    yRegions: [
+      { label: 'P10-P90', start: 2850, end: 3600, options: { labelPos: 'right' } },
+    ],
+  },
+  type: 'line',
+  height: 280,
+  colors: [C.indigo, C.pink, 'rgba(16, 185, 129, 0.35)', 'rgba(239, 68, 68, 0.35)'],
+  lineOptions: { hideDots: 0, dotSize: 3, spline: 1, regionFill: 0 },
+  axisOptions: { xIsSeries: true },
+  tooltipOptions: {
+    formatTooltipY: (d) => d === 0 ? '--' : `$${d.toLocaleString()}K`,
+  },
+});
+
+// 24. OPERATING MARGIN FORECAST (Axis-Mixed)
+// Bar = Revenue, Lines = Margin actual + forecast + CI
+new Chart('#chart-margin-forecast', {
+  data: {
+    labels: FORECAST_LABELS,
+    datasets: [
+      { name: 'Revenue ($K)', type: 'bar', values: [420, 460, 510, 540, 490, 530, 580, 610, 645, 680, 720, 755] },
+      { name: 'Op Margin Actual (%)', type: 'line', values: [27.4, 28.3, 29.4, 28.7, 29.6, 29.8, 31.0, 30.3, 0, 0, 0, 0] },
+      { name: 'Op Margin Forecast (%)', type: 'line', values: [0, 0, 0, 0, 0, 0, 0, 30.3, 30.8, 31.2, 31.5, 32.0] },
+      { name: 'Margin CI Upper (%)', type: 'line', values: [0, 0, 0, 0, 0, 0, 0, 30.3, 32.5, 33.8, 35.0, 36.2] },
+    ],
+    yRegions: [
+      { label: 'Target Band', start: 30, end: 35, options: { labelPos: 'right' } },
+    ],
+  },
+  type: 'axis-mixed',
+  height: 300,
+  colors: [C.indigo, C.emerald, C.pink, 'rgba(236, 72, 153, 0.3)'],
+  barOptions: { spaceRatio: 0.35 },
+  lineOptions: { dotSize: 4, spline: 1 },
+  axisOptions: { xIsSeries: true },
+  tooltipOptions: {
+    formatTooltipY: (d) => d === 0 ? '--' : d < 50 ? `${d}%` : `$${d}K`,
+  },
+});
+
+// 25. FREE CASH FLOW PROJECTION (Axis-Mixed)
+new Chart('#chart-fcf-forecast', {
+  data: {
+    labels: FORECAST_LABELS,
+    datasets: [
+      { name: 'Operating CF ($K)', type: 'bar', values: [180, 195, 210, 225, 200, 218, 235, 248, 262, 278, 295, 310] },
+      { name: 'Capex ($K)', type: 'bar', values: [-70, -80, -88, -74, -82, -94, -78, -88, -95, -102, -108, -115] },
+      { name: 'FCF Actual ($K)', type: 'line', values: [110, 115, 122, 151, 118, 124, 157, 160, 0, 0, 0, 0] },
+      { name: 'FCF Forecast ($K)', type: 'line', values: [0, 0, 0, 0, 0, 0, 0, 160, 167, 176, 187, 195] },
+    ],
+    yMarkers: [
+      { label: 'FCF Target', value: 180, options: { labelPos: 'left' } },
+    ],
+    yRegions: [
+      { label: 'Forecast Zone', start: 155, end: 210, options: { labelPos: 'right' } },
+    ],
+  },
+  type: 'axis-mixed',
+  height: 300,
+  colors: [C.emerald, C.rose, C.indigo, C.pink],
+  barOptions: { spaceRatio: 0.3 },
+  lineOptions: { dotSize: 5, spline: 1, regionFill: 1 },
+  axisOptions: { xIsSeries: true },
+  tooltipOptions: {
+    formatTooltipY: (d) => d === 0 ? '--' : `$${d}K`,
+  },
+});
+
+// 26. MULTI-SCENARIO FORECAST (Bull / Base / Bear)
+const scenarioLabels = [
+  'Q1 24', 'Q2 24', 'Q3 24', 'Q4 24',
+  'Q1 25', 'Q2 25', 'Q3 25', 'Q4 25',
+  'Q1 26*', 'Q2 26*', 'Q3 26*', 'Q4 26*',
+];
+const historical = [420, 460, 510, 540, 490, 530, 580, 610, 0, 0, 0, 0];
+const bullCase = [0, 0, 0, 0, 0, 0, 0, 610, 670, 735, 800, 870];
+const baseCase = [0, 0, 0, 0, 0, 0, 0, 610, 645, 680, 720, 755];
+const bearCase = [0, 0, 0, 0, 0, 0, 0, 610, 590, 570, 555, 540];
+
+new Chart('#chart-scenario-forecast', {
+  data: {
+    labels: scenarioLabels,
+    datasets: [
+      { name: 'Historical ($K)', type: 'line', values: historical },
+      { name: 'Bull Case ($K)', type: 'line', values: bullCase },
+      { name: 'Base Case ($K)', type: 'line', values: baseCase },
+      { name: 'Bear Case ($K)', type: 'line', values: bearCase },
+    ],
+    yMarkers: [
+      { label: 'Current Run Rate', value: 610, options: { labelPos: 'left' } },
+    ],
+    yRegions: [
+      { label: 'Scenario Range', start: 530, end: 880, options: { labelPos: 'right' } },
+    ],
+  },
+  type: 'line',
+  height: 340,
+  colors: [C.slate, C.emerald, C.indigo, C.rose],
+  lineOptions: { hideDots: 0, dotSize: 5, spline: 1, regionFill: 0 },
+  axisOptions: { xIsSeries: true },
+  tooltipOptions: {
+    formatTooltipY: (d) => d === 0 ? '--' : `$${d}K`,
+  },
+});
+
+// ============================================
 // Console branding
 // ============================================
 console.log(
@@ -552,4 +754,4 @@ console.log(
   'background: linear-gradient(135deg, #6366f1, #ec4899); color: white; font-weight: bold; padding: 4px 8px; border-radius: 4px 0 0 4px;',
   'background: #10b981; color: white; font-weight: bold; padding: 4px 8px; border-radius: 0 4px 4px 0;'
 );
-console.log('20 charts loaded: Line, Bar, Stacked Bar, Axis-Mixed (x8), Pie, Donut, Percentage (x2), Heatmap, Multi-Line (x2), Navigable, Dynamic Update');
+console.log('26 charts loaded: Line, Bar, Stacked Bar, Axis-Mixed (x10), Pie, Donut, Percentage (x2), Heatmap, Multi-Line (x2), Navigable, Dynamic Update, Forecast (x6)');
