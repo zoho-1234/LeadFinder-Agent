@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frapp.io - Financial Portfolio Analytics</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>" />
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <div class="dashboard-wrapper">
+    <!-- Morning Haze Background -->
+    <div class="morning-haze"></div>
+
+    <!-- Content Layer -->
+    <div class="content-layer">
+      <!-- Header -->
+      <header class="dashboard-header">
+        <div class="header-left">
+          <h1 class="logo">Frapp<span class="logo-accent">.io</span></h1>
+          <span class="tagline">Financial Portfolio Analytics</span>
+        </div>
+        <div class="header-right">
+          <div class="header-stat">
+            <span class="stat-label">Portfolio Value</span>
+            <span class="stat-value positive">$2,847,392.54</span>
+          </div>
+          <div class="header-stat">
+            <span class="stat-label">Daily P&L</span>
+            <span class="stat-value positive">+$23,847.12 (+0.84%)</span>
+          </div>
+          <div class="header-stat">
+            <span class="stat-label">YTD Return</span>
+            <span class="stat-value positive">+18.42%</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- KPI Cards Row -->
+      <section class="kpi-row">
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon-blue">&#9650;</div>
+          <div class="kpi-content">
+            <span class="kpi-label">Total Assets</span>
+            <span class="kpi-value">$2.85M</span>
+            <span class="kpi-change positive">+12.4% from last month</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon-green">&#9679;</div>
+          <div class="kpi-content">
+            <span class="kpi-label">Net Income</span>
+            <span class="kpi-value">$384,291</span>
+            <span class="kpi-change positive">+8.7% QoQ</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon-amber">&#9733;</div>
+          <div class="kpi-content">
+            <span class="kpi-label">Sharpe Ratio</span>
+            <span class="kpi-value">1.87</span>
+            <span class="kpi-change positive">Above benchmark</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon-rose">&#9660;</div>
+          <div class="kpi-content">
+            <span class="kpi-label">Max Drawdown</span>
+            <span class="kpi-value">-6.2%</span>
+            <span class="kpi-change negative">Risk within limits</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon kpi-icon-purple">&#8644;</div>
+          <div class="kpi-content">
+            <span class="kpi-label">Active Positions</span>
+            <span class="kpi-value">47</span>
+            <span class="kpi-change neutral">Across 8 sectors</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 1: Line Chart + Bar Chart -->
+      <section class="chart-row chart-row-2col">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Portfolio Net Asset Value (NAV)</h3>
+              <p class="chart-subtitle">Monthly NAV trend with markers and regions -- Line Chart</p>
+            </div>
+            <span class="chart-badge badge-line">Line</span>
+          </div>
+          <div id="chart-line-nav" class="chart-container"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Quarterly Revenue & Expenses</h3>
+              <p class="chart-subtitle">Stacked bar comparison with custom colors -- Bar Chart</p>
+            </div>
+            <span class="chart-badge badge-bar">Bar</span>
+          </div>
+          <div id="chart-bar-revenue" class="chart-container"></div>
+        </div>
+      </section>
+
+      <!-- Row 2: Mixed Axis Chart (Full Width) -->
+      <section class="chart-row chart-row-1col">
+        <div class="chart-card chart-card-wide">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Revenue vs. Profit Margin Analysis</h3>
+              <p class="chart-subtitle">Multi-axis mixed chart: Bar (Revenue) + Line (Margin %) -- Mixed Axis Chart</p>
+            </div>
+            <span class="chart-badge badge-mixed">Mixed Axis</span>
+          </div>
+          <div id="chart-mixed-axis" class="chart-container"></div>
+        </div>
+      </section>
+
+      <!-- Row 3: Pie + Donut + Percentage -->
+      <section class="chart-row chart-row-3col">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Asset Allocation</h3>
+              <p class="chart-subtitle">Portfolio distribution by asset class -- Pie Chart</p>
+            </div>
+            <span class="chart-badge badge-pie">Pie</span>
+          </div>
+          <div id="chart-pie-allocation" class="chart-container"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Sector Exposure</h3>
+              <p class="chart-subtitle">Holdings breakdown by sector -- Donut Chart</p>
+            </div>
+            <span class="chart-badge badge-donut">Donut</span>
+          </div>
+          <div id="chart-donut-sector" class="chart-container"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Risk Factor Breakdown</h3>
+              <p class="chart-subtitle">Contribution to portfolio risk -- Percentage Chart</p>
+            </div>
+            <span class="chart-badge badge-percentage">Percentage</span>
+          </div>
+          <div id="chart-percentage-risk" class="chart-container"></div>
+        </div>
+      </section>
+
+      <!-- Row 4: Heatmap (Full Width) -->
+      <section class="chart-row chart-row-1col">
+        <div class="chart-card chart-card-wide">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Daily Trading Activity Heatmap</h3>
+              <p class="chart-subtitle">Transaction volume over the past year -- Heatmap Chart</p>
+            </div>
+            <span class="chart-badge badge-heatmap">Heatmap</span>
+          </div>
+          <div id="chart-heatmap-activity" class="chart-container"></div>
+        </div>
+      </section>
+
+      <!-- Row 5: Stacked Bar + Scatter-like Line -->
+      <section class="chart-row chart-row-2col">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Income Statement Breakdown</h3>
+              <p class="chart-subtitle">Stacked bar with multiple datasets -- Stacked Bar Chart</p>
+            </div>
+            <span class="chart-badge badge-bar">Stacked Bar</span>
+          </div>
+          <div id="chart-stacked-income" class="chart-container"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Volatility & Beta Tracking</h3>
+              <p class="chart-subtitle">Multi-line with markers and regions -- Multi-Line Chart</p>
+            </div>
+            <span class="chart-badge badge-line">Multi-Line</span>
+          </div>
+          <div id="chart-multiline-volatility" class="chart-container"></div>
+        </div>
+      </section>
+
+      <!-- Row 6: Navigable Bar + Update Demo -->
+      <section class="chart-row chart-row-2col">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Top Holdings Performance</h3>
+              <p class="chart-subtitle">Click bars to drill down -- Navigable Bar Chart</p>
+            </div>
+            <span class="chart-badge badge-bar">Navigable</span>
+          </div>
+          <div id="chart-navigable-holdings" class="chart-container"></div>
+          <div id="navigable-info" class="chart-info-box">Click a bar to see holding details</div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Real-Time P&L Tracker</h3>
+              <p class="chart-subtitle">Live data update demonstration -- Dynamic Update Chart</p>
+            </div>
+            <span class="chart-badge badge-mixed">Live Update</span>
+          </div>
+          <div id="chart-realtime-pnl" class="chart-container"></div>
+          <div class="chart-actions">
+            <button id="btn-add-data" class="btn btn-primary">Add Data Point</button>
+            <button id="btn-remove-data" class="btn btn-secondary">Remove Point</button>
+            <button id="btn-update-data" class="btn btn-accent">Randomize</button>
+            <button id="btn-export" class="btn btn-outline">Export SVG</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 7: Mixed Axis Multi-Dataset + Percentage Stacked -->
+      <section class="chart-row chart-row-2col">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Cash Flow Analysis</h3>
+              <p class="chart-subtitle">Operating, Investing, Financing flows with trend -- Mixed Multi-Dataset</p>
+            </div>
+            <span class="chart-badge badge-mixed">Mixed</span>
+          </div>
+          <div id="chart-cashflow-mixed" class="chart-container"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Expense Category Distribution</h3>
+              <p class="chart-subtitle">Monthly expense breakdown -- Percentage Chart</p>
+            </div>
+            <span class="chart-badge badge-percentage">Percentage</span>
+          </div>
+          <div id="chart-expense-percentage" class="chart-container"></div>
+        </div>
+      </section>
+
+      <!-- Row 8: Aggregate Line + Custom Axis Bar -->
+      <section class="chart-row chart-row-2col">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Cumulative Returns Comparison</h3>
+              <p class="chart-subtitle">Portfolio vs. S&P 500 vs. NASDAQ -- Aggregate Line</p>
+            </div>
+            <span class="chart-badge badge-line">Line</span>
+          </div>
+          <div id="chart-cumulative-returns" class="chart-container"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Dividend Yield by Quarter</h3>
+              <p class="chart-subtitle">Custom formatted Y-axis with suffix -- Custom Axis Bar</p>
+            </div>
+            <span class="chart-badge badge-bar">Bar</span>
+          </div>
+          <div id="chart-dividend-bar" class="chart-container"></div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="dashboard-footer">
+        <p>Frapp.io Financial Analytics Dashboard -- Powered by <a href="https://frappe.io/charts" target="_blank">Frappe Charts</a></p>
+        <p class="footer-disclaimer">Data shown is for demonstration purposes only. Past performance does not guarantee future results.</p>
+      </footer>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
