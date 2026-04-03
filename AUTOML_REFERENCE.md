@@ -1,0 +1,1 @@
+# AutoML Analytics Chat Agent\n\nThe AutoML project has been created in a separate repository:\n- **Repository**: https://github.com/mahdi1234-hub/Automl\n- **Live Deployment**: https://automl-chat.vercel.app\n\nSee the Automl repo README for full details.
