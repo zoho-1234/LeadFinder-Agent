@@ -1,29 +1,34 @@
 import { Chart, Heatmap } from 'frappe-charts/dist/frappe-charts.esm.js';
 
 // ============================================
-// Financial Data Constants
+// Color Palette - Harmonized with Morning Haze
 // ============================================
+const C = {
+  indigo:  '#6366f1',
+  violet:  '#8b5cf6',
+  purple:  '#a855f7',
+  pink:    '#ec4899',
+  rose:    '#f43f5e',
+  red:     '#ef4444',
+  orange:  '#f97316',
+  amber:   '#f59e0b',
+  yellow:  '#eab308',
+  emerald: '#10b981',
+  teal:    '#14b8a6',
+  cyan:    '#06b6d4',
+  sky:     '#0ea5e9',
+  blue:    '#3b82f6',
+  slate:   '#64748b',
+};
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const QUARTERS = ['Q1 2024', 'Q2 2024', 'Q3 2024', 'Q4 2024', 'Q1 2025', 'Q2 2025', 'Q3 2025', 'Q4 2025'];
-const COLORS = {
-  indigo: '#6366f1',
-  emerald: '#10b981',
-  amber: '#f59e0b',
-  rose: '#ef4444',
-  violet: '#8b5cf6',
-  sky: '#0ea5e9',
-  pink: '#ec4899',
-  teal: '#14b8a6',
-  orange: '#f97316',
-  slate: '#64748b',
-};
 
 // ============================================
 // 1. LINE CHART - Portfolio NAV
+//    Features: spline, regionFill, yMarkers, yRegions, dotSize, xIsSeries
 // ============================================
-const lineChart = new Chart('#chart-line-nav', {
-  title: '',
+new Chart('#chart-line-nav', {
   data: {
     labels: MONTHS,
     datasets: [
@@ -34,138 +39,79 @@ const lineChart = new Chart('#chart-line-nav', {
       },
     ],
     yMarkers: [
-      {
-        label: 'Target NAV',
-        value: 2750,
-        options: { labelPos: 'left' },
-      },
+      { label: 'Target NAV', value: 2750, options: { labelPos: 'left' } },
     ],
     yRegions: [
-      {
-        label: 'Comfort Zone',
-        start: 2600,
-        end: 2900,
-        options: { labelPos: 'right' },
-      },
+      { label: 'Comfort Zone', start: 2600, end: 2900, options: { labelPos: 'right' } },
     ],
   },
   type: 'line',
   height: 280,
-  colors: [COLORS.indigo],
-  lineOptions: {
-    hideDots: 0,
-    regionFill: 1,
-    spline: 1,
-    dotSize: 5,
-  },
-  axisOptions: {
-    xIsSeries: true,
-  },
+  colors: [C.indigo],
+  lineOptions: { hideDots: 0, regionFill: 1, spline: 1, dotSize: 5 },
+  axisOptions: { xIsSeries: true },
   tooltipOptions: {
     formatTooltipX: (d) => `Month: ${d}`,
-    formatTooltipY: (d) => `$${d}K`,
+    formatTooltipY: (d) => `$${d.toLocaleString()}K`,
   },
 });
 
 // ============================================
-// 2. BAR CHART - Quarterly Revenue & Expenses (Stacked)
+// 2. STACKED BAR CHART - Quarterly Revenue & Expenses
+//    Features: stacked, spaceRatio, multiple datasets
 // ============================================
-const barChart = new Chart('#chart-bar-revenue', {
-  title: '',
+new Chart('#chart-bar-revenue', {
   data: {
     labels: QUARTERS,
     datasets: [
-      {
-        name: 'Revenue',
-        type: 'bar',
-        values: [420, 460, 510, 540, 490, 530, 580, 610],
-      },
-      {
-        name: 'COGS',
-        type: 'bar',
-        values: [210, 230, 250, 270, 240, 260, 280, 300],
-      },
-      {
-        name: 'Operating Expenses',
-        type: 'bar',
-        values: [95, 100, 110, 115, 105, 112, 120, 125],
-      },
+      { name: 'Revenue', type: 'bar', values: [420, 460, 510, 540, 490, 530, 580, 610] },
+      { name: 'COGS', type: 'bar', values: [210, 230, 250, 270, 240, 260, 280, 300] },
+      { name: 'OpEx', type: 'bar', values: [95, 100, 110, 115, 105, 112, 120, 125] },
     ],
   },
   type: 'bar',
   height: 280,
-  colors: [COLORS.emerald, COLORS.amber, COLORS.rose],
-  barOptions: {
-    stacked: 1,
-    spaceRatio: 0.4,
-  },
-  tooltipOptions: {
-    formatTooltipY: (d) => `$${d}K`,
-  },
+  colors: [C.emerald, C.amber, C.rose],
+  barOptions: { stacked: 1, spaceRatio: 0.4 },
+  tooltipOptions: { formatTooltipY: (d) => `$${d}K` },
 });
 
 // ============================================
-// 3. MIXED AXIS CHART - Revenue vs Profit Margin
+// 3. AXIS-MIXED CHART - Revenue vs Profit Margin
+//    Features: bar + line on same chart, custom tooltip
 // ============================================
-const mixedAxisChart = new Chart('#chart-mixed-axis', {
-  title: '',
+new Chart('#chart-mixed-axis', {
   data: {
     labels: QUARTERS,
     datasets: [
-      {
-        name: 'Revenue ($K)',
-        type: 'bar',
-        values: [420, 460, 510, 540, 490, 530, 580, 610],
-      },
-      {
-        name: 'Net Income ($K)',
-        type: 'bar',
-        values: [115, 130, 150, 155, 145, 158, 180, 185],
-      },
-      {
-        name: 'Profit Margin (%)',
-        type: 'line',
-        values: [27.4, 28.3, 29.4, 28.7, 29.6, 29.8, 31.0, 30.3],
-      },
+      { name: 'Revenue ($K)', type: 'bar', values: [420, 460, 510, 540, 490, 530, 580, 610] },
+      { name: 'Net Income ($K)', type: 'bar', values: [115, 130, 150, 155, 145, 158, 180, 185] },
+      { name: 'Profit Margin (%)', type: 'line', values: [27.4, 28.3, 29.4, 28.7, 29.6, 29.8, 31.0, 30.3] },
     ],
   },
   type: 'axis-mixed',
-  height: 300,
-  colors: [COLORS.indigo, COLORS.emerald, COLORS.rose],
-  lineOptions: {
-    regionFill: 1,
-    dotSize: 5,
-  },
-  barOptions: {
-    spaceRatio: 0.35,
-  },
-  axisOptions: {
-    xIsSeries: true,
-  },
+  height: 320,
+  colors: [C.indigo, C.emerald, C.pink],
+  lineOptions: { regionFill: 1, dotSize: 5, spline: 1 },
+  barOptions: { spaceRatio: 0.35 },
+  axisOptions: { xIsSeries: true },
   tooltipOptions: {
-    formatTooltipY: (d) => {
-      if (d < 50) return `${d}%`;
-      return `$${d}K`;
-    },
+    formatTooltipY: (d) => d < 50 ? `${d}%` : `$${d}K`,
   },
 });
 
 // ============================================
 // 4. PIE CHART - Asset Allocation
+//    Features: maxSlices, custom colors
 // ============================================
-const pieChart = new Chart('#chart-pie-allocation', {
-  title: '',
+new Chart('#chart-pie-allocation', {
   data: {
-    labels: ['US Equities', 'Int\'l Equities', 'Fixed Income', 'Real Estate', 'Commodities', 'Cash'],
-    datasets: [
-      {
-        values: [42, 18, 22, 8, 5, 5],
-      },
-    ],
+    labels: ['US Equities', "Int'l Equities", 'Fixed Income', 'Real Estate', 'Commodities', 'Cash'],
+    datasets: [{ values: [42, 18, 22, 8, 5, 5] }],
   },
   type: 'pie',
   height: 280,
-  colors: [COLORS.indigo, COLORS.emerald, COLORS.amber, COLORS.violet, COLORS.orange, COLORS.slate],
+  colors: [C.indigo, C.emerald, C.amber, C.violet, C.orange, C.slate],
   maxSlices: 6,
   tooltipOptions: {
     formatTooltipX: (d) => d,
@@ -175,20 +121,16 @@ const pieChart = new Chart('#chart-pie-allocation', {
 
 // ============================================
 // 5. DONUT CHART - Sector Exposure
+//    Features: donut type, maxSlices
 // ============================================
-const donutChart = new Chart('#chart-donut-sector', {
-  title: '',
+new Chart('#chart-donut-sector', {
   data: {
     labels: ['Technology', 'Healthcare', 'Financials', 'Consumer', 'Energy', 'Industrials', 'Others'],
-    datasets: [
-      {
-        values: [28, 16, 14, 12, 10, 11, 9],
-      },
-    ],
+    datasets: [{ values: [28, 16, 14, 12, 10, 11, 9] }],
   },
   type: 'donut',
   height: 280,
-  colors: [COLORS.indigo, COLORS.emerald, COLORS.rose, COLORS.amber, COLORS.teal, COLORS.violet, COLORS.slate],
+  colors: [C.indigo, C.emerald, C.rose, C.amber, C.teal, C.violet, C.slate],
   maxSlices: 7,
   tooltipOptions: {
     formatTooltipX: (d) => d,
@@ -198,48 +140,38 @@ const donutChart = new Chart('#chart-donut-sector', {
 
 // ============================================
 // 6. PERCENTAGE CHART - Risk Factor Breakdown
+//    Features: percentage type, horizontal bar
 // ============================================
-const percentageChart = new Chart('#chart-percentage-risk', {
-  title: '',
+new Chart('#chart-percentage-risk', {
   data: {
-    labels: ['Market Risk', 'Credit Risk', 'Liquidity Risk', 'Operational Risk', 'Currency Risk'],
-    datasets: [
-      {
-        values: [38, 22, 18, 12, 10],
-      },
-    ],
+    labels: ['Market Risk', 'Credit Risk', 'Liquidity Risk', 'Operational', 'Currency Risk'],
+    datasets: [{ values: [38, 22, 18, 12, 10] }],
   },
   type: 'percentage',
   height: 280,
-  colors: [COLORS.rose, COLORS.amber, COLORS.sky, COLORS.violet, COLORS.teal],
-  barOptions: {
-    height: 20,
-  },
+  colors: [C.rose, C.amber, C.sky, C.violet, C.teal],
+  barOptions: { height: 20 },
 });
 
 // ============================================
-// 7. HEATMAP CHART - Daily Trading Activity
+// 7. HEATMAP CHART - Trading Activity
+//    Features: Heatmap class, discreteDomains, countLabel, custom colors
 // ============================================
 function generateHeatmapData() {
   const dataPoints = {};
   const now = new Date();
   const start = new Date(now.getFullYear() - 1, now.getMonth(), now.getDate());
-
   for (let d = new Date(start); d <= now; d.setDate(d.getDate() + 1)) {
     const ts = Math.floor(d.getTime() / 1000);
-    // Simulate trading volume (higher on weekdays)
-    const dayOfWeek = d.getDay();
-    if (dayOfWeek === 0 || dayOfWeek === 6) {
-      dataPoints[ts] = Math.floor(Math.random() * 3);
-    } else {
-      dataPoints[ts] = Math.floor(Math.random() * 25) + 2;
-    }
+    const dow = d.getDay();
+    dataPoints[ts] = dow === 0 || dow === 6
+      ? Math.floor(Math.random() * 3)
+      : Math.floor(Math.random() * 25) + 2;
   }
   return dataPoints;
 }
 
-const heatmapChart = new Heatmap('#chart-heatmap-activity', {
-  title: '',
+new Heatmap('#chart-heatmap-activity', {
   data: {
     dataPoints: generateHeatmapData(),
     start: new Date(new Date().getFullYear() - 1, new Date().getMonth(), new Date().getDate()),
@@ -248,211 +180,232 @@ const heatmapChart = new Heatmap('#chart-heatmap-activity', {
   countLabel: 'Trades',
   discreteDomains: 1,
   radius: 3,
-  colors: ['#ebedf0', '#c6e48b', '#7bc96f', '#239a3b', '#196127'],
+  colors: ['#ebedf0', '#d4e4bc', '#7bc96f', '#239a3b', '#196127'],
 });
 
 // ============================================
-// 8. STACKED BAR CHART - Income Statement
+// 8. AXIS-MIXED - EPS Growth vs P/E Ratio
+//    Features: 2 bar + 1 line axis-mixed
 // ============================================
-const stackedIncomeChart = new Chart('#chart-stacked-income', {
-  title: '',
+new Chart('#chart-eps-pe-mixed', {
   data: {
     labels: QUARTERS,
     datasets: [
-      {
-        name: 'Product Revenue',
-        type: 'bar',
-        values: [280, 310, 340, 360, 330, 355, 390, 410],
-      },
-      {
-        name: 'Service Revenue',
-        type: 'bar',
-        values: [100, 105, 115, 120, 110, 118, 128, 135],
-      },
-      {
-        name: 'Subscription Revenue',
-        type: 'bar',
-        values: [40, 45, 55, 60, 50, 57, 62, 65],
-      },
+      { name: 'EPS ($)', type: 'bar', values: [3.42, 3.68, 3.95, 4.12, 3.89, 4.21, 4.48, 4.65] },
+      { name: 'EPS Growth (%)', type: 'bar', values: [8.2, 7.6, 7.3, 4.3, 13.7, 14.4, 13.4, 12.9] },
+      { name: 'P/E Ratio', type: 'line', values: [22.1, 23.4, 24.8, 25.2, 21.6, 22.8, 24.1, 25.5] },
     ],
   },
-  type: 'bar',
+  type: 'axis-mixed',
   height: 280,
-  colors: [COLORS.indigo, COLORS.sky, COLORS.violet],
-  barOptions: {
-    stacked: 1,
-    spaceRatio: 0.35,
-  },
+  colors: [C.indigo, C.emerald, C.pink],
+  lineOptions: { dotSize: 5, spline: 1 },
+  barOptions: { spaceRatio: 0.35 },
+  axisOptions: { xIsSeries: true },
   tooltipOptions: {
-    formatTooltipY: (d) => `$${d}K`,
+    formatTooltipY: (d) => d > 15 ? `${d}x` : d > 5 ? `${d}%` : `$${d}`,
   },
 });
 
 // ============================================
-// 9. MULTI-LINE CHART - Volatility & Beta
+// 9. AXIS-MIXED - Debt vs Interest Coverage
+//    Features: bar + line, yMarkers
 // ============================================
-const multiLineChart = new Chart('#chart-multiline-volatility', {
-  title: '',
+new Chart('#chart-debt-coverage-mixed', {
   data: {
-    labels: MONTHS,
+    labels: QUARTERS,
     datasets: [
-      {
-        name: 'Portfolio Volatility (%)',
-        type: 'line',
-        values: [12.4, 13.1, 15.8, 14.2, 11.9, 12.5, 13.7, 16.2, 14.8, 13.3, 12.1, 11.6],
-      },
-      {
-        name: 'Benchmark Volatility (%)',
-        type: 'line',
-        values: [14.2, 14.8, 17.3, 15.9, 13.6, 14.1, 15.2, 18.1, 16.3, 14.7, 13.5, 13.0],
-      },
-      {
-        name: 'Beta (x10)',
-        type: 'line',
-        values: [8.7, 8.9, 9.1, 8.9, 8.8, 8.9, 9.0, 9.0, 9.1, 9.0, 8.9, 8.9],
-      },
+      { name: 'Total Debt ($M)', type: 'bar', values: [450, 440, 425, 410, 420, 405, 390, 375] },
+      { name: 'Net Debt ($M)', type: 'bar', values: [320, 310, 295, 280, 290, 275, 260, 245] },
+      { name: 'Interest Coverage (x)', type: 'line', values: [4.2, 4.5, 4.8, 5.1, 4.7, 5.0, 5.4, 5.8] },
     ],
     yMarkers: [
-      {
-        label: 'Target Vol',
-        value: 13.0,
-        options: { labelPos: 'left' },
-      },
-    ],
-    yRegions: [
-      {
-        label: 'Acceptable Range',
-        start: 10,
-        end: 15,
-        options: { labelPos: 'right' },
-      },
+      { label: 'Min Coverage', value: 3.0, options: { labelPos: 'left' } },
     ],
   },
-  type: 'line',
+  type: 'axis-mixed',
   height: 280,
-  colors: [COLORS.indigo, COLORS.rose, COLORS.amber],
-  lineOptions: {
-    hideDots: 0,
-    dotSize: 4,
-    spline: 1,
-    regionFill: 0,
-  },
-  axisOptions: {
-    xIsSeries: true,
-  },
+  colors: [C.rose, C.amber, C.sky],
+  lineOptions: { dotSize: 5, spline: 1 },
+  barOptions: { spaceRatio: 0.35 },
+  axisOptions: { xIsSeries: true },
   tooltipOptions: {
-    formatTooltipY: (d) => `${d}`,
+    formatTooltipY: (d) => d < 10 ? `${d}x` : `$${d}M`,
   },
 });
 
 // ============================================
-// 10. NAVIGABLE BAR CHART - Top Holdings
+// 10. AXIS-MIXED - ROIC vs WACC Value Creation
+//     Features: 2 bar + 1 line, yRegions, yMarkers
 // ============================================
-const holdingsData = [
-  { name: 'AAPL', return: 24.5, sector: 'Technology', weight: '8.2%' },
-  { name: 'MSFT', return: 19.8, sector: 'Technology', weight: '7.5%' },
-  { name: 'GOOGL', return: 15.3, sector: 'Technology', weight: '6.1%' },
-  { name: 'AMZN', return: 22.1, sector: 'Consumer', weight: '5.8%' },
-  { name: 'JPM', return: 12.7, sector: 'Financials', weight: '4.9%' },
-  { name: 'JNJ', return: 8.4, sector: 'Healthcare', weight: '4.5%' },
-  { name: 'V', return: 17.6, sector: 'Financials', weight: '4.2%' },
-  { name: 'PG', return: 6.9, sector: 'Consumer', weight: '3.8%' },
-  { name: 'UNH', return: 14.2, sector: 'Healthcare', weight: '3.5%' },
-  { name: 'XOM', return: -3.1, sector: 'Energy', weight: '3.2%' },
-];
-
-const navigableChart = new Chart('#chart-navigable-holdings', {
-  title: '',
+new Chart('#chart-roic-wacc-mixed', {
   data: {
-    labels: holdingsData.map((h) => h.name),
+    labels: QUARTERS,
     datasets: [
-      {
-        name: 'YTD Return (%)',
-        values: holdingsData.map((h) => h.return),
-      },
+      { name: 'ROIC (%)', type: 'bar', values: [14.2, 14.8, 15.3, 15.7, 14.9, 15.5, 16.1, 16.8] },
+      { name: 'WACC (%)', type: 'bar', values: [9.2, 9.1, 8.9, 8.8, 9.0, 8.7, 8.5, 8.4] },
+      { name: 'Value Spread (%)', type: 'line', values: [5.0, 5.7, 6.4, 6.9, 5.9, 6.8, 7.6, 8.4] },
+    ],
+    yMarkers: [
+      { label: 'Breakeven', value: 0, options: { labelPos: 'left' } },
+    ],
+    yRegions: [
+      { label: 'Value Creation', start: 5, end: 10, options: { labelPos: 'right' } },
     ],
   },
-  type: 'bar',
-  height: 260,
-  colors: [COLORS.indigo],
-  barOptions: {
-    spaceRatio: 0.3,
-  },
-  isNavigable: 1,
+  type: 'axis-mixed',
+  height: 320,
+  colors: [C.emerald, C.rose, C.indigo],
+  lineOptions: { dotSize: 6, spline: 1, regionFill: 1 },
+  barOptions: { spaceRatio: 0.3 },
+  axisOptions: { xIsSeries: true },
   tooltipOptions: {
     formatTooltipY: (d) => `${d}%`,
   },
 });
 
+// ============================================
+// 11. STACKED BAR - Income Statement Breakdown
+//     Features: stacked, 3 datasets
+// ============================================
+new Chart('#chart-stacked-income', {
+  data: {
+    labels: QUARTERS,
+    datasets: [
+      { name: 'Product Revenue', type: 'bar', values: [280, 310, 340, 360, 330, 355, 390, 410] },
+      { name: 'Service Revenue', type: 'bar', values: [100, 105, 115, 120, 110, 118, 128, 135] },
+      { name: 'Subscription Revenue', type: 'bar', values: [40, 45, 55, 60, 50, 57, 62, 65] },
+    ],
+  },
+  type: 'bar',
+  height: 280,
+  colors: [C.indigo, C.sky, C.violet],
+  barOptions: { stacked: 1, spaceRatio: 0.35 },
+  tooltipOptions: { formatTooltipY: (d) => `$${d}K` },
+});
+
+// ============================================
+// 12. MULTI-LINE - Volatility & Beta
+//     Features: 3 lines, yMarkers, yRegions, spline
+// ============================================
+new Chart('#chart-multiline-volatility', {
+  data: {
+    labels: MONTHS,
+    datasets: [
+      { name: 'Portfolio Vol (%)', type: 'line', values: [12.4, 13.1, 15.8, 14.2, 11.9, 12.5, 13.7, 16.2, 14.8, 13.3, 12.1, 11.6] },
+      { name: 'Benchmark Vol (%)', type: 'line', values: [14.2, 14.8, 17.3, 15.9, 13.6, 14.1, 15.2, 18.1, 16.3, 14.7, 13.5, 13.0] },
+      { name: 'Beta (x10)', type: 'line', values: [8.7, 8.9, 9.1, 8.9, 8.8, 8.9, 9.0, 9.0, 9.1, 9.0, 8.9, 8.9] },
+    ],
+    yMarkers: [{ label: 'Target Vol', value: 13.0, options: { labelPos: 'left' } }],
+    yRegions: [{ label: 'Acceptable', start: 10, end: 15, options: { labelPos: 'right' } }],
+  },
+  type: 'line',
+  height: 280,
+  colors: [C.indigo, C.rose, C.amber],
+  lineOptions: { hideDots: 0, dotSize: 4, spline: 1, regionFill: 0 },
+  axisOptions: { xIsSeries: true },
+});
+
+// ============================================
+// 13. AXIS-MIXED - Cash Flow Analysis
+//     Features: 3 bar + 1 line, axis-mixed
+// ============================================
+new Chart('#chart-cashflow-mixed', {
+  data: {
+    labels: QUARTERS,
+    datasets: [
+      { name: 'Operating CF ($K)', type: 'bar', values: [180, 195, 210, 225, 200, 218, 235, 248] },
+      { name: 'Investing CF ($K)', type: 'bar', values: [-85, -95, -110, -90, -100, -120, -105, -115] },
+      { name: 'Financing CF ($K)', type: 'bar', values: [-40, -35, -45, -50, -38, -42, -48, -55] },
+      { name: 'Free Cash Flow ($K)', type: 'line', values: [95, 100, 100, 135, 100, 98, 130, 133] },
+    ],
+  },
+  type: 'axis-mixed',
+  height: 320,
+  colors: [C.emerald, C.rose, C.amber, C.indigo],
+  barOptions: { spaceRatio: 0.3 },
+  lineOptions: { dotSize: 5, spline: 1, regionFill: 1 },
+  axisOptions: { xIsSeries: true },
+  tooltipOptions: { formatTooltipY: (d) => `$${d}K` },
+});
+
+// ============================================
+// 14. NAVIGABLE BAR - Top Holdings
+//     Features: isNavigable, data-select event
+// ============================================
+const holdingsData = [
+  { name: 'AAPL', ret: 24.5, sector: 'Technology', weight: '8.2%' },
+  { name: 'MSFT', ret: 19.8, sector: 'Technology', weight: '7.5%' },
+  { name: 'GOOGL', ret: 15.3, sector: 'Technology', weight: '6.1%' },
+  { name: 'AMZN', ret: 22.1, sector: 'Consumer', weight: '5.8%' },
+  { name: 'JPM', ret: 12.7, sector: 'Financials', weight: '4.9%' },
+  { name: 'JNJ', ret: 8.4, sector: 'Healthcare', weight: '4.5%' },
+  { name: 'V', ret: 17.6, sector: 'Financials', weight: '4.2%' },
+  { name: 'PG', ret: 6.9, sector: 'Consumer', weight: '3.8%' },
+  { name: 'UNH', ret: 14.2, sector: 'Healthcare', weight: '3.5%' },
+  { name: 'XOM', ret: -3.1, sector: 'Energy', weight: '3.2%' },
+];
+
+const navigableChart = new Chart('#chart-navigable-holdings', {
+  data: {
+    labels: holdingsData.map((h) => h.name),
+    datasets: [{ name: 'YTD Return (%)', values: holdingsData.map((h) => h.ret) }],
+  },
+  type: 'bar',
+  height: 260,
+  colors: [C.indigo],
+  barOptions: { spaceRatio: 0.3 },
+  isNavigable: 1,
+  tooltipOptions: { formatTooltipY: (d) => `${d}%` },
+});
+
 navigableChart.parent.addEventListener('data-select', (e) => {
-  const idx = e.index;
-  const h = holdingsData[idx];
-  const infoEl = document.getElementById('navigable-info');
-  if (infoEl && h) {
-    const color = h.return >= 0 ? 'var(--color-success)' : 'var(--color-danger)';
-    infoEl.innerHTML = `<strong>${h.name}</strong> | Sector: ${h.sector} | Weight: ${h.weight} | YTD Return: <span style="color:${color};font-weight:700">${h.return > 0 ? '+' : ''}${h.return}%</span>`;
+  const h = holdingsData[e.index];
+  const el = document.getElementById('navigable-info');
+  if (el && h) {
+    const clr = h.ret >= 0 ? '#10b981' : '#ef4444';
+    el.innerHTML = `<strong>${h.name}</strong> &nbsp;|&nbsp; ${h.sector} &nbsp;|&nbsp; Weight: ${h.weight} &nbsp;|&nbsp; YTD: <span style="color:${clr};font-weight:700">${h.ret > 0 ? '+' : ''}${h.ret}%</span>`;
   }
 });
 
 // ============================================
-// 11. DYNAMIC UPDATE CHART - Real-Time P&L
+// 15. DYNAMIC UPDATE CHART - Real-Time P&L
+//     Features: addDataPoint, removeDataPoint, update, export
 // ============================================
 let pnlLabels = ['9:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '14:00'];
 let pnlValues = [0, 12.4, 8.7, 18.2, 15.6, 22.1, 19.8, 25.3, 23.8, 28.1];
 
+function cumulative(arr) {
+  return arr.reduce((a, v, i) => { a.push(i === 0 ? v : a[i - 1] + v); return a; }, []);
+}
+
 const realtimeChart = new Chart('#chart-realtime-pnl', {
-  title: '',
   data: {
     labels: [...pnlLabels],
     datasets: [
-      {
-        name: 'P&L ($K)',
-        type: 'bar',
-        values: [...pnlValues],
-      },
-      {
-        name: 'Cumulative P&L ($K)',
-        type: 'line',
-        values: pnlValues.reduce((acc, val, i) => {
-          acc.push(i === 0 ? val : acc[i - 1] + val);
-          return acc;
-        }, []),
-      },
+      { name: 'P&L ($K)', type: 'bar', values: [...pnlValues] },
+      { name: 'Cumulative ($K)', type: 'line', values: cumulative(pnlValues) },
     ],
   },
   type: 'axis-mixed',
   height: 260,
-  colors: [COLORS.emerald, COLORS.indigo],
-  lineOptions: {
-    dotSize: 4,
-    regionFill: 1,
-  },
-  barOptions: {
-    spaceRatio: 0.3,
-  },
-  tooltipOptions: {
-    formatTooltipY: (d) => `$${d.toFixed(1)}K`,
-  },
+  colors: [C.emerald, C.indigo],
+  lineOptions: { dotSize: 4, regionFill: 1 },
+  barOptions: { spaceRatio: 0.3 },
+  tooltipOptions: { formatTooltipY: (d) => `$${d.toFixed(1)}K` },
 });
 
-// Button handlers
 document.getElementById('btn-add-data').addEventListener('click', () => {
-  const lastTime = pnlLabels[pnlLabels.length - 1];
-  const [h, m] = lastTime.split(':').map(Number);
-  const newM = m + 30;
-  const newH = newM >= 60 ? h + 1 : h;
-  const newTime = `${newH}:${String(newM % 60).padStart(2, '0')}`;
-  const newVal = Math.round((Math.random() * 20 - 5) * 10) / 10;
-
-  pnlLabels.push(newTime);
-  pnlValues.push(newVal);
-
-  const cumValues = pnlValues.reduce((acc, val, i) => {
-    acc.push(i === 0 ? val : acc[i - 1] + val);
-    return acc;
-  }, []);
-
-  realtimeChart.addDataPoint(newTime, [newVal, cumValues[cumValues.length - 1]]);
+  const last = pnlLabels[pnlLabels.length - 1];
+  const [h, m] = last.split(':').map(Number);
+  const nm = m + 30;
+  const nh = nm >= 60 ? h + 1 : h;
+  const t = `${nh}:${String(nm % 60).padStart(2, '0')}`;
+  const v = Math.round((Math.random() * 20 - 5) * 10) / 10;
+  pnlLabels.push(t);
+  pnlValues.push(v);
+  const cum = cumulative(pnlValues);
+  realtimeChart.addDataPoint(t, [v, cum[cum.length - 1]]);
 });
 
 document.getElementById('btn-remove-data').addEventListener('click', () => {
@@ -464,20 +417,15 @@ document.getElementById('btn-remove-data').addEventListener('click', () => {
 });
 
 document.getElementById('btn-update-data').addEventListener('click', () => {
-  const newVals = pnlValues.map(() => Math.round((Math.random() * 40 - 10) * 10) / 10);
-  const cumValues = newVals.reduce((acc, val, i) => {
-    acc.push(i === 0 ? val : acc[i - 1] + val);
-    return acc;
-  }, []);
-
+  const nv = pnlValues.map(() => Math.round((Math.random() * 40 - 10) * 10) / 10);
   realtimeChart.update({
     labels: [...pnlLabels],
     datasets: [
-      { name: 'P&L ($K)', type: 'bar', values: newVals },
-      { name: 'Cumulative P&L ($K)', type: 'line', values: cumValues },
+      { name: 'P&L ($K)', type: 'bar', values: nv },
+      { name: 'Cumulative ($K)', type: 'line', values: cumulative(nv) },
     ],
   });
-  pnlValues = newVals;
+  pnlValues = nv;
 });
 
 document.getElementById('btn-export').addEventListener('click', () => {
@@ -485,177 +433,123 @@ document.getElementById('btn-export').addEventListener('click', () => {
 });
 
 // ============================================
-// 12. MIXED MULTI-DATASET - Cash Flow Analysis
+// 16. MULTI-LINE - Cumulative Returns Comparison
+//     Features: 3 lines, yMarkers, yRegions
 // ============================================
-const cashFlowChart = new Chart('#chart-cashflow-mixed', {
-  title: '',
-  data: {
-    labels: QUARTERS,
-    datasets: [
-      {
-        name: 'Operating CF ($K)',
-        type: 'bar',
-        values: [180, 195, 210, 225, 200, 218, 235, 248],
-      },
-      {
-        name: 'Investing CF ($K)',
-        type: 'bar',
-        values: [-85, -95, -110, -90, -100, -120, -105, -115],
-      },
-      {
-        name: 'Financing CF ($K)',
-        type: 'bar',
-        values: [-40, -35, -45, -50, -38, -42, -48, -55],
-      },
-      {
-        name: 'Free Cash Flow ($K)',
-        type: 'line',
-        values: [95, 100, 100, 135, 100, 98, 130, 133],
-      },
-    ],
-  },
-  type: 'axis-mixed',
-  height: 280,
-  colors: [COLORS.emerald, COLORS.rose, COLORS.amber, COLORS.indigo],
-  barOptions: {
-    spaceRatio: 0.3,
-  },
-  lineOptions: {
-    dotSize: 5,
-    spline: 1,
-  },
-  axisOptions: {
-    xIsSeries: true,
-  },
-  tooltipOptions: {
-    formatTooltipY: (d) => `$${d}K`,
-  },
-});
-
-// ============================================
-// 13. PERCENTAGE CHART - Expense Categories
-// ============================================
-const expensePercentageChart = new Chart('#chart-expense-percentage', {
-  title: '',
-  data: {
-    labels: ['Salaries', 'Marketing', 'R&D', 'Infrastructure', 'Legal & Compliance', 'Admin'],
-    datasets: [
-      {
-        values: [42, 18, 16, 12, 7, 5],
-      },
-    ],
-  },
-  type: 'percentage',
-  height: 280,
-  colors: [COLORS.indigo, COLORS.emerald, COLORS.sky, COLORS.amber, COLORS.violet, COLORS.slate],
-  barOptions: {
-    height: 20,
-  },
-});
-
-// ============================================
-// 14. LINE CHART - Cumulative Returns Comparison
-// ============================================
-const cumulativeReturnsChart = new Chart('#chart-cumulative-returns', {
-  title: '',
+new Chart('#chart-cumulative-returns', {
   data: {
     labels: MONTHS,
     datasets: [
-      {
-        name: 'Portfolio',
-        type: 'line',
-        values: [0, 2.1, 1.4, 5.8, 8.2, 7.6, 10.4, 12.1, 11.3, 14.7, 16.2, 18.4],
-      },
-      {
-        name: 'S&P 500',
-        type: 'line',
-        values: [0, 1.8, 0.9, 4.2, 6.1, 5.8, 8.3, 9.7, 9.2, 11.5, 12.8, 14.1],
-      },
-      {
-        name: 'NASDAQ',
-        type: 'line',
-        values: [0, 2.5, 1.1, 6.4, 9.1, 7.2, 11.8, 14.2, 12.8, 16.3, 18.1, 20.6],
-      },
+      { name: 'Portfolio', type: 'line', values: [0, 2.1, 1.4, 5.8, 8.2, 7.6, 10.4, 12.1, 11.3, 14.7, 16.2, 18.4] },
+      { name: 'S&P 500', type: 'line', values: [0, 1.8, 0.9, 4.2, 6.1, 5.8, 8.3, 9.7, 9.2, 11.5, 12.8, 14.1] },
+      { name: 'NASDAQ', type: 'line', values: [0, 2.5, 1.1, 6.4, 9.1, 7.2, 11.8, 14.2, 12.8, 16.3, 18.1, 20.6] },
     ],
-    yMarkers: [
-      {
-        label: 'Benchmark Target',
-        value: 15,
-        options: { labelPos: 'left' },
-      },
-    ],
-    yRegions: [
-      {
-        label: 'Alpha Zone',
-        start: 14,
-        end: 22,
-        options: { labelPos: 'right' },
-      },
-    ],
+    yMarkers: [{ label: 'Target', value: 15, options: { labelPos: 'left' } }],
+    yRegions: [{ label: 'Alpha Zone', start: 14, end: 22, options: { labelPos: 'right' } }],
   },
   type: 'line',
   height: 280,
-  colors: [COLORS.indigo, COLORS.emerald, COLORS.amber],
-  lineOptions: {
-    hideDots: 0,
-    dotSize: 4,
-    spline: 1,
-    regionFill: 0,
-  },
-  axisOptions: {
-    xIsSeries: true,
-  },
-  tooltipOptions: {
-    formatTooltipY: (d) => `${d}%`,
-  },
+  colors: [C.indigo, C.emerald, C.amber],
+  lineOptions: { hideDots: 0, dotSize: 4, spline: 1, regionFill: 0 },
+  axisOptions: { xIsSeries: true },
+  tooltipOptions: { formatTooltipY: (d) => `${d}%` },
 });
 
 // ============================================
-// 15. BAR CHART - Dividend Yield with Custom Axis
+// 17. PERCENTAGE CHART - Expense Categories
+//     Features: percentage type
 // ============================================
-const dividendBarChart = new Chart('#chart-dividend-bar', {
-  title: '',
+new Chart('#chart-expense-percentage', {
+  data: {
+    labels: ['Salaries', 'Marketing', 'R&D', 'Infrastructure', 'Legal', 'Admin'],
+    datasets: [{ values: [42, 18, 16, 12, 7, 5] }],
+  },
+  type: 'percentage',
+  height: 280,
+  colors: [C.indigo, C.emerald, C.sky, C.amber, C.violet, C.slate],
+  barOptions: { height: 20 },
+});
+
+// ============================================
+// 18. AXIS-MIXED - Dividend Yield vs Payout Ratio
+//     Features: bar + line axis-mixed
+// ============================================
+new Chart('#chart-dividend-bar', {
   data: {
     labels: QUARTERS,
     datasets: [
-      {
-        name: 'Dividend Yield',
-        type: 'bar',
-        values: [2.4, 2.6, 2.8, 3.1, 2.5, 2.7, 3.0, 3.2],
-      },
-      {
-        name: 'Payout Ratio',
-        type: 'line',
-        values: [35, 38, 40, 42, 36, 39, 41, 44],
-      },
+      { name: 'Dividend Yield (%)', type: 'bar', values: [2.4, 2.6, 2.8, 3.1, 2.5, 2.7, 3.0, 3.2] },
+      { name: 'Payout Ratio (%)', type: 'line', values: [35, 38, 40, 42, 36, 39, 41, 44] },
     ],
   },
   type: 'axis-mixed',
   height: 280,
-  colors: [COLORS.emerald, COLORS.violet],
-  barOptions: {
-    spaceRatio: 0.35,
+  colors: [C.emerald, C.violet],
+  barOptions: { spaceRatio: 0.35 },
+  lineOptions: { dotSize: 5, spline: 1 },
+  axisOptions: { xIsSeries: true },
+  tooltipOptions: { formatTooltipY: (d) => `${d}%` },
+});
+
+// ============================================
+// 19. AXIS-MIXED - Revenue by Geography vs Growth Rate
+//     Features: bar (3 regions) + line (growth)
+// ============================================
+new Chart('#chart-geo-revenue-mixed', {
+  data: {
+    labels: QUARTERS,
+    datasets: [
+      { name: 'Americas ($M)', type: 'bar', values: [185, 195, 210, 225, 200, 215, 230, 245] },
+      { name: 'EMEA ($M)', type: 'bar', values: [120, 128, 135, 140, 130, 138, 148, 155] },
+      { name: 'APAC ($M)', type: 'bar', values: [95, 102, 112, 118, 105, 115, 125, 132] },
+      { name: 'YoY Growth (%)', type: 'line', values: [12.4, 14.2, 16.8, 15.3, 8.1, 10.3, 12.5, 14.7] },
+    ],
   },
-  lineOptions: {
-    dotSize: 5,
-  },
-  axisOptions: {
-    xIsSeries: true,
-  },
+  type: 'axis-mixed',
+  height: 280,
+  colors: [C.indigo, C.teal, C.amber, C.pink],
+  barOptions: { spaceRatio: 0.3 },
+  lineOptions: { dotSize: 5, spline: 1, regionFill: 1 },
+  axisOptions: { xIsSeries: true },
   tooltipOptions: {
-    formatTooltipY: (d) => {
-      if (d > 10) return `${d}%`;
-      return `${d}%`;
-    },
+    formatTooltipY: (d) => d < 20 ? `${d}%` : `$${d}M`,
   },
 });
 
 // ============================================
-// Console welcome message
+// 20. AXIS-MIXED - Capex vs FCF Yield
+//     Features: 2 bar + 2 line, yMarkers, axis-mixed
+// ============================================
+new Chart('#chart-capex-fcf-mixed', {
+  data: {
+    labels: QUARTERS,
+    datasets: [
+      { name: 'Growth Capex ($M)', type: 'bar', values: [45, 52, 58, 48, 55, 62, 50, 58] },
+      { name: 'Maintenance Capex ($M)', type: 'bar', values: [25, 28, 30, 26, 27, 32, 28, 30] },
+      { name: 'FCF Yield (%)', type: 'line', values: [4.2, 4.5, 4.1, 4.8, 4.3, 4.0, 4.9, 5.2] },
+      { name: 'Target Yield (%)', type: 'line', values: [4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5] },
+    ],
+    yMarkers: [
+      { label: 'Capex Budget', value: 85, options: { labelPos: 'left' } },
+    ],
+  },
+  type: 'axis-mixed',
+  height: 320,
+  colors: [C.indigo, C.violet, C.emerald, C.amber],
+  barOptions: { spaceRatio: 0.3 },
+  lineOptions: { dotSize: 5, spline: 0 },
+  axisOptions: { xIsSeries: true },
+  tooltipOptions: {
+    formatTooltipY: (d) => d < 10 ? `${d}%` : `$${d}M`,
+  },
+});
+
+// ============================================
+// Console branding
 // ============================================
 console.log(
-  '%c Frapp.io %c Financial Portfolio Analytics Dashboard ',
-  'background: #6366f1; color: white; font-weight: bold; padding: 4px 8px; border-radius: 4px 0 0 4px;',
+  '%c Frapp.io %c Financial Portfolio Analytics ',
+  'background: linear-gradient(135deg, #6366f1, #ec4899); color: white; font-weight: bold; padding: 4px 8px; border-radius: 4px 0 0 4px;',
   'background: #10b981; color: white; font-weight: bold; padding: 4px 8px; border-radius: 0 4px 4px 0;'
 );
-console.log('All chart types loaded: Line, Bar, Mixed Axis, Pie, Donut, Percentage, Heatmap, Stacked Bar, Multi-Line, Navigable, Dynamic Update');
+console.log('20 charts loaded: Line, Bar, Stacked Bar, Axis-Mixed (x8), Pie, Donut, Percentage (x2), Heatmap, Multi-Line (x2), Navigable, Dynamic Update');
